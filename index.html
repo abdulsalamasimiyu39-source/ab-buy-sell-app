@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AB Buy & Sell">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AB Buy & Sell Manager</title>
+<style>
+:root{--bg:#0e0e12;--panel:#19191f;--panel2:#22222a;--red:#d71935;--text:#f7f4f5;--muted:#a9a4aa;--green:#39bd82;--line:#333039}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:20px 18px 14px;background:linear-gradient(135deg,#241016,#111116);border-bottom:1px solid #48202a;position:sticky;top:0;z-index:5}
+.brand{font-size:21px;font-weight:850;letter-spacing:.3px}.tag{color:#ff6479;font-size:11px;letter-spacing:2px;margin-top:4px}
+main{padding:16px 14px 92px;max-width:760px;margin:auto}.page{display:none}.page.active{display:block}
+h2{font-size:22px;margin:8px 0 4px}.sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:10px;min-width:0}
+.metric small{color:#ff6b80;font-size:10px;font-weight:800;letter-spacing:1px}.metric strong{display:block;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
+button,.btn{border:0;border-radius:11px;background:var(--red);color:white;padding:13px 14px;font-weight:750;font-size:13px;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line)}button.danger{background:#6d1726}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+label{display:block;font-size:10px;color:#ff7184;font-weight:800;letter-spacing:1px;margin:12px 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#111116;color:white;border-radius:10px;padding:13px;font:15px inherit;outline:none}
+textarea{min-height:78px;resize:vertical}.form button{width:100%;margin-top:14px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0}.item:last-child{border:0}.item strong{display:block;font-size:13px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.pill{font-size:10px;background:#38202a;color:#ff8797;padding:5px 8px;border-radius:99px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#141419f5;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:var(--muted);padding:9px 2px;font-size:10px;border-radius:9px}nav button.active{background:#3a121c;color:#ff7184}
+.notice{background:#24151a;border:1px solid #642231;color:#ffc2ca;padding:11px;border-radius:10px;font-size:12px;margin:12px 0}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+footer{color:var(--muted);font-size:10px;text-align:center;padding:18px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}main{padding-top:24px}.brand{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="brand">AB BUY & SELL 🛍️</div><div class="tag">BUY • SELL • SWAP</div></header>
+<main>
+<section class="page active" id="dashboard">
+<h2>Business overview</h2><div class="sub">Ikole-Ekiti, Ekiti State · Your business at a glance</div>
+<div class="grid" id="metrics"></div>
+<div class="card"><strong>Quick actions</strong><div class="actions">
+<button onclick="showPage('inventory')">＋ Add item</button><button onclick="showPage('sales')">Record sale</button>
+<button class="secondary" onclick="showPage('expenses')">Add expense</button><button class="secondary" onclick="showPage('reports')">View reports</button>
+</div></div>
+<div class="notice">Your records are saved in this browser on this iPhone. Export a backup regularly.</div>
+</section>
+<section class="page" id="inventory">
+<h2>Inventory</h2><div class="sub">Add products and keep stock quantities updated.</div>
+<div class="card form">
+<label>ITEM NAME</label><input id="pname" placeholder="e.g. iPhone 12 128GB">
+<label>CATEGORY</label><input id="pcat" placeholder="Electronics, furniture...">
+<label>CONDITION</label><select id="pcondition"><option>Neatly used</option><option>Brand new</option></select>
+<label>QUANTITY</label><input id="pqty" type="number" min="0" step="1" placeholder="0">
+<label>BUYING COST (₦)</label><input id="pcost" type="number" min="0" step="0.01" placeholder="0">
+<label>SELLING PRICE (₦)</label><input id="pprice" type="number" min="0" step="0.01" placeholder="0">
+<button onclick="addProduct()">SAVE ITEM</button></div>
+<div class="card"><strong>Current stock</strong><div id="productList"></div></div>
+</section>
+<section class="page" id="sales">
+<h2>Record a sale</h2><div class="sub">Choose an item. Stock is deducted automatically.</div>
+<div class="card form">
+<label>PRODUCT</label><select id="saleProduct"></select>
+<label>QUANTITY SOLD</label><input id="saleQty" type="number" min="1" step="1" placeholder="1">
+<label>CUSTOMER (OPTIONAL)</label><input id="saleCustomer" placeholder="Customer name">
+<button onclick="recordSale()">SAVE SALE</button></div>
+<div class="card"><strong>Recent sales</strong><div id="salesList"></div></div>
+</section>
+<section class="page" id="expenses">
+<h2>Business expenses</h2><div class="sub">Record money spent by the business.</div>
+<div class="card form">
+<label>CATEGORY</label><select id="ecat"><option>Transport</option><option>Delivery</option><option>Packaging</option><option>Repairs</option><option>Data/Internet</option><option>Rent</option><option>Utilities</option><option>Other</option></select>
+<label>DESCRIPTION</label><input id="edesc" placeholder="What was the money used for?">
+<label>AMOUNT (₦)</label><input id="eamount" type="number" min="0.01" step="0.01" placeholder="0">
+<button onclick="addExpense()">SAVE EXPENSE</button></div>
+<div class="card"><strong>Recent expenses</strong><div id="expenseList"></div></div>
+</section>
+<section class="page" id="customers">
+<h2>Customers</h2><div class="sub">Keep customer contact details.</div>
+<div class="card form">
+<label>CUSTOMER NAME</label><input id="cname" placeholder="Customer name">
+<label>PHONE NUMBER</label><input id="cphone" type="tel" placeholder="+234...">
+<label>ADDRESS</label><input id="caddress" placeholder="Address (optional)">
+<button onclick="addCustomer()">SAVE CUSTOMER</button></div>
+<div class="card"><strong>Saved customers</strong><div id="customerList"></div></div>
+</section>
+<section class="page" id="reports">
+<h2>Reports & backup</h2><div class="sub">Review business totals and keep a copy of your records.</div>
+<div id="reportMetrics" class="grid"></div>
+<div class="card"><strong>Data backup</strong><p class="sub">Download a JSON backup containing your products, sales, expenses and customers.</p>
+<div class="actions"><button onclick="exportBackup()">EXPORT BACKUP</button><button class="secondary" onclick="exportSalesCSV()">SALES CSV</button></div>
+<label>RESTORE JSON BACKUP</label><input id="restoreFile" type="file" accept=".json,application/json">
+<button class="secondary" style="width:100%;margin-top:10px" onclick="restoreBackup()">RESTORE BACKUP</button></div>
+<div class="notice">Basic overview only: sales minus recorded expenses is not full accounting profit. Cost of goods sold, debts and owner withdrawals are not yet included.</div>
+</section>
+<section class="page" id="more">
+<h2>More</h2><div class="sub">Business details and data controls.</div>
+<div class="card"><strong>AB BUY & SELL</strong><p class="sub">Buy & sell legit new and neatly used household items — furniture, kitchenware, electronics, decor and gadgets.</p>
+<p class="sub">Ikole-Ekiti, Ekiti State, Nigeria<br>Nationwide delivery<br>+234 904 261 6031<br>+234 815 472 0856</p></div>
+<div class="card"><strong>Manage your records</strong><div class="actions"><button onclick="showPage('customers')">CUSTOMERS</button><button onclick="showPage('reports')">REPORTS</button></div></div>
+<div class="notice">This starter stores data in this browser on this device. It does not yet sync across devices or provide cloud backup.</div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="dashboard" onclick="showPage('dashboard')">⌂<br>HOME</button>
+<button data-page="inventory" onclick="showPage('inventory')">▤<br>STOCK</button>
+<button data-page="sales" onclick="showPage('sales')">＋<br>SALES</button>
+<button data-page="expenses" onclick="showPage('expenses')">−<br>EXPENSES</button>
+<button data-page="more" onclick="showPage('more')">•••<br>MORE</button>
+</nav>
+<script>
+const KEY='ab_buy_sell_v1';
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],sales:[],expenses:[],customers:[]}}catch(e){return {products:[],sales:[],expenses:[],customers:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function money(n){return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));render();window.scrollTo(0,0)}
+function addProduct(){
+ const name=document.getElementById('pname').value.trim(),qty=Number(document.getElementById('pqty').value),cost=Number(document.getElementById('pcost').value||0),price=Number(document.getElementById('pprice').value);
+ if(!name||!Number.isInteger(qty)||qty<0||!Number.isFinite(price)||price<0||cost<0){alert('Enter a valid item name, whole-number quantity and valid prices.');return}
+ db.products.unshift({id:Date.now(),name,category:document.getElementById('pcat').value.trim(),condition:document.getElementById('pcondition').value,qty,cost,price});
+ ['pname','pcat','pqty','pcost','pprice'].forEach(id=>document.getElementById(id).value='');save();alert('Item saved to inventory.');
+}
+function recordSale(){
+ const id=Number(document.getElementById('saleProduct').value),qty=Number(document.getElementById('saleQty').value),p=db.products.find(x=>x.id===id);
+ if(!p){alert('Add an item to inventory first.');return}if(!Number.isInteger(qty)||qty<1){alert('Enter a valid quantity.');return}if(p.qty<qty){alert('Not enough stock available.');return}
+ p.qty-=qty;const sale={id:Date.now(),productId:p.id,name:p.name,qty,unitPrice:p.price,total:p.price*qty,customer:document.getElementById('saleCustomer').value.trim(),date:new Date().toISOString()};db.sales.unshift(sale);
+ document.getElementById('saleQty').value='';document.getElementById('saleCustomer').value='';save();alert('Sale recorded. Total: '+money(sale.total));
+}
+function addExpense(){const amount=Number(document.getElementById('eamount').value);if(!Number.isFinite(amount)||amount<=0){alert('Enter an amount greater than zero.');return}
+ db.expenses.unshift({id:Date.now(),category:document.getElementById('ecat').value,description:document.getElementById('edesc').value.trim(),amount,date:new Date().toISOString()});document.getElementById('eamount').value='';document.getElementById('edesc').value='';save();alert('Expense saved.')}
+function addCustomer(){const name=document.getElementById('cname').value.trim();if(!name){alert('Enter the customer name.');return}db.customers.unshift({id:Date.now(),name,phone:document.getElementById('cphone').value.trim(),address:document.getElementById('caddress').value.trim()});['cname','cphone','caddress'].forEach(x=>document.getElementById(x).value='');save();alert('Customer saved.')}
+function metric(title,value){return `<div class="card metric"><small>${title}</small><strong>${value}</strong></div>`}
+function row(title,detail,right){return `<div class="item"><div><strong>${esc(title)}</strong><small>${esc(detail)}</small></div><span class="pill">${esc(right)}</span></div>`}
+function render(){
+ const sales=db.sales.reduce((a,x)=>a+x.total,0),expenses=db.expenses.reduce((a,x)=>a+x.amount,0),today=new Date().toDateString(),todaySales=db.sales.filter(x=>new Date(x.date).toDateString()===today).reduce((a,x)=>a+x.total,0),stock=db.products.reduce((a,x)=>a+x.qty,0);
+ document.getElementById('metrics').innerHTML=[metric('TOTAL SALES',money(sales)),metric('TOTAL EXPENSES',money(expenses)),metric('SALES LESS EXPENSES',money(sales-expenses)),metric("TODAY'S SALES",money(todaySales)),metric('UNITS IN STOCK',stock)].join('');
+ document.getElementById('productList').innerHTML=db.products.length?db.products.map(p=>row(p.name,`${p.category||'Uncategorised'} · ${p.condition} · ID ${p.id}`,`Qty ${p.qty}`)).join(''):'<div class="empty">No items added yet.</div>';
+ document.getElementById('saleProduct').innerHTML=db.products.filter(p=>p.qty>0).map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)} (stock ${p.qty})</option>`).join('')||'<option value="">No stock available</option>';
+ document.getElementById('salesList').innerHTML=db.sales.length?db.sales.slice(0,25).map(s=>row(s.name,`${new Date(s.date).toLocaleString()} · Qty ${s.qty}${s.customer?' · '+s.customer:''}`,money(s.total))).join(''):'<div class="empty">No sales recorded yet.</div>';
+ document.getElementById('expenseList').innerHTML=db.expenses.length?db.expenses.slice(0,25).map(e=>row(e.category,e.description||new Date(e.date).toLocaleDateString(),money(e.amount))).join(''):'<div class="empty">No expenses recorded yet.</div>';
+ document.getElementById('customerList').innerHTML=db.customers.length?db.customers.map(c=>row(c.name,c.phone+' '+c.address,'CUSTOMER')).join(''):'<div class="empty">No customers saved yet.</div>';
+ document.getElementById('reportMetrics').innerHTML=[metric('TOTAL SALES',money(sales)),metric('TOTAL EXPENSES',money(expenses)),metric('SALES LESS EXPENSES',money(sales-expenses)),metric('PRODUCT TYPES',db.products.length),metric('SALES COUNT',db.sales.length),metric('CUSTOMERS',db.customers.length)].join('');
+}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportBackup(){download('AB_Buy_Sell_Backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(db,null,2),'application/json')}
+function exportSalesCSV(){const lines=[['Sale ID','Date','Item','Quantity','Unit Price','Total','Customer'],...db.sales.map(s=>[s.id,s.date,s.name,s.qty,s.unitPrice,s.total,s.customer])];const csv=lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('AB_Sales.csv',csv,'text/csv')}
+async function restoreBackup(){const file=document.getElementById('restoreFile').files[0];if(!file){alert('Choose a JSON backup file first.');return}try{const parsed=JSON.parse(await file.text());if(!['products','sales','expenses','customers'].every(k=>Array.isArray(parsed[k])))throw Error();if(!confirm('Replace current records with this backup?'))return;db=parsed;save();alert('Backup restored.')}catch(e){alert('That backup file is not valid.');}}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
